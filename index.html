@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-width=1.0">
+  <title>Nurefşan'ın Doğum Günü Oyunu! 🎉</title>
+  <!-- Konfeti Efekti İçin Kütüphane -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      padding: 30px;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    h1 {
+      color: #d63384;
+      margin-bottom: 10px;
+      font-size: 26px;
+    }
+    p.subtitle {
+      color: #666;
+      margin-bottom: 25px;
+      font-size: 15px;
+    }
+    .question-box {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 20px;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .btn-option {
+      background: #ffffff;
+      border: 2px solid #ff4b2b;
+      color: #ff4b2b;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-option:hover {
+      background: #ff4b2b;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+    .progress {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #888;
+    }
+    /* Final Ekranı Stilleri */
+    .final-screen {
+      display: none;
+    }
+    .final-screen h2 {
+      color: #d63384;
+      font-size: 28px;
+      margin-bottom: 15px;
+    }
+    .final-screen p {
+      color: #444;
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+    .btn-restart {
+      background: #d63384;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="quiz-card">
+    <!-- Sorular Ekranı -->
+    <div id="quiz-screen">
+      <h1>Nurefşan'ın Testi 🎂</h1>
+      <p class="subtitle">Bakalim aramızdaki özel detayları ne kadar iyi hatırlıyorsun?</p>
+      
+      <div class="question-box" id="question-text">Soru buraya gelecek...</div>
+      
+      <div class="options-container" id="options-box">
+        <!-- Butonlar JavaScript ile yüklenecek -->
+      </div>
+      
+      <div class="progress" id="progress-text">Soru 1 / 3</div>
+    </div>
+
+    <!-- Oyun Bitiş / Tebrik Ekranı -->
+    <div id="final-screen" class="final-screen">
+      <h2>İyi Ki Doğdun Nurefşan! 🎈✨</h2>
+      <p id="final-message">
+        Tüm soruları başarıyla tamamladın! 🎉<br><br>
+        Birlikte geçirdiğimiz her an çok kıymetli. Yeni yaşın sana sağlık, mutluluk ve tüm dileklerinin gerçekleşmesini getirsin.
+      </p>
+      <button class="btn-restart" onclick="restartQuiz()">Oyunu Tekrar Oyna 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================
+    // BURA SORULARI VE ŞIKLARI DÜZENLEYEBİLİRSİN:
+    // ========================================================
+    const questions = [
+      {
+        question: "1. Bizim en sevdiğimiz / sık gittiğimiz mekan neresi?",
+        options: ["Kadıköy Sahil", "O Meşhur Kafe", "Sinema", "Park"],
+        correctIndex: 1 // Doğru şıkkın sırası (0: İlk şık, 1: İkinci şık, 2: Üçüncü, 3: Dördüncü)
+      },
+      {
+        question: "2. Benim en çok söylediğim / kullandığım kelime nedir?",
+        options: ["Aynen", "Valla mı?", "Hallederiz", "Efendim"],
+        correctIndex: 0
+      },
+      {
+        question: "3. Benim sana vereceğim asıl doğum günü sürprizi nedir?",
+        options: ["Güzel bir akşam yemeği", "Sürpriz hediye kutusu", "Birlikte kahve keyfi", "Hepsinden biraz!"],
+        correctIndex: 3
+      }
+    ];
+
+    // ========================================================
+    // OYUN MOTORU KODLARI (Bu kısma dokunmana gerek yok)
+    // ========================================================
+    let currentQuestionIndex = 0;
+
+    function showQuestion() {
+      const currentQ = questions[currentQuestionIndex];
+      document.getElementById("question-text").innerText = currentQ.question;
+      document.getElementById("progress-text").innerText = `Soru ${currentQuestionIndex + 1} / ${questions.length}`;
+      
+      const optionsBox = document.getElementById("options-box");
+      optionsBox.innerHTML = "";
+
+      currentQ.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "btn-option";
+        button.innerText = option;
+        button.onclick = () => checkAnswer(index);
+        optionsBox.appendChild(button);
+      });
+    }
+
+    function checkAnswer(selectedIndex) {
+      const currentQ = questions[currentQuestionIndex];
+      if (selectedIndex === currentQ.correctIndex) {
+        // Küçük Konfeti Patlaması
+        confetti({ particleCount: 40, spread: 60, origin: { y: 0.7 } });
+        
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+          setTimeout(showQuestion, 400);
+        } else {
+          showFinalScreen();
+        }
+      } else {
+        alert("Yanlış cevap! 😜 Tekrar dene bakalım...");
+      }
+    }
+
+    function showFinalScreen() {
+      document.getElementById("quiz-screen").style.display = "none";
+      document.getElementById("final-screen").style.display = "block";
+      
+      // Büyük Konfeti Şovu
+      var count = 200;
+      var defaults = { origin: { y: 0.7 } };
+
+      function fire(particleRatio, opts) {
+        confetti(Object.assign({}, defaults, opts, {
+          particleCount: Math.floor(count * particleRatio)
+        }));
+      }
+
+      fire(0.25, { spread: 26, startVelocity: 55 });
+      fire(0.2, { spread: 60 });
+      fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+      fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+      fire(0.1, { spread: 120, startVelocity: 45 });
+    }
+
+    function restartQuiz() {
+      currentQuestionIndex = 0;
+      document.getElementById("quiz-screen").style.display = "block";
+      document.getElementById("final-screen").style.display = "none";
+      showQuestion();
+    }
+
+    // Oyunu Başlat
+    showQuestion();
+  </script>
+</body>
+</html>
